@@ -805,6 +805,7 @@ config PROCESS_RECLAIM
 config ARCH_SUPPORTS_SPECULATIVE_PAGE_FAULT
 	def_bool n
 
+# multi-gen LRU {
 config LRU_GEN
 	bool "Multi-Gen LRU"
 	depends on MMU
@@ -813,8 +814,23 @@ config LRU_GEN
 	help
 	  A high performance LRU implementation to overcommit memory.
 
+<<<<<<< HEAD
 config SPECULATIVE_PAGE_FAULT
 	bool "Speculative page faults"
+=======
+config LRU_GEN_STATS
+	bool "Full stats for debugging"
+	depends on LRU_GEN
+	help
+	  Do not enable this option unless you plan to look at historical stats
+	  from evicted generations for debugging purpose.
+
+	  This option has a per-memcg and per-node memory overhead.
+# }
+
+config OPLUS_MM_HACKS
+	bool "oplus mm  hacks"
+>>>>>>> FROMLIST: mm: multi-gen LRU: minimal implementation MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit
 	default y
 	depends on ARCH_SUPPORTS_SPECULATIVE_PAGE_FAULT
 	depends on MMU && SMP
