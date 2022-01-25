@@ -102,9 +102,13 @@ void lruvec_init(struct lruvec *lruvec)
 	for_each_lru(lru)
 		INIT_LIST_HEAD(&lruvec->lists[lru]);
 
+<<<<<<< HEAD
 #ifdef CONFIG_PROTECT_LRU
 	protect_lruvec_init(memcg, lruvec);
 #endif
+=======
+	lru_gen_init_lruvec(lruvec);
+>>>>>>> FROMLIST: mm: multi-gen LRU: groundwork MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit
 }
 
 #if defined(CONFIG_NUMA_BALANCING) && !defined(LAST_CPUPID_NOT_IN_PAGE_FLAGS)
