@@ -2115,8 +2115,12 @@ static void unlock_page_lru(struct page *page, int isolated)
 		lruvec = mem_cgroup_page_lruvec(page, zone->zone_pgdat);
 		VM_BUG_ON_PAGE(PageLRU(page), page);
 		SetPageLRU(page);
+<<<<<<< HEAD
 		add_page_to_lru_list(page, lruvec, page_lru(page));
 		add_page_to_protect_lru_list(page, lruvec, true);
+=======
+		add_page_to_lru_list(page, lruvec);
+>>>>>>> BACKPORT: mm: don't pass "enum lru_list" to lru list addition functions
 	}
 	spin_unlock_irq(zone_lru_lock(zone));
 }
