@@ -1914,6 +1914,7 @@ putback_inactive_pages(struct lruvec *lruvec, struct list_head *page_list)
 			reclaim_stat->recent_rotated[file] += numpages;
 		}
 		if (put_page_testzero(page)) {
+<<<<<<< HEAD
 			del_page_from_protect_lru_list(page, lruvec);
 			if (PageProtect(page))
 				trace_plru_page_free(_RET_IP_, page,
@@ -1921,8 +1922,10 @@ putback_inactive_pages(struct lruvec *lruvec, struct list_head *page_list)
 					get_page_protect_num(page));
 
 			__ClearPageLRU(page);
+=======
+>>>>>>> BACKPORT: mm: add __clear_page_lru_flags() to replace page_off_lru()
 			del_page_from_lru_list(page, lruvec);
-			__ClearPageActive(page);
+			__clear_page_lru_flags(page);
 
 			if (unlikely(PageCompound(page))) {
 				spin_unlock_irq(&pgdat->lru_lock);
@@ -2162,13 +2165,16 @@ static unsigned move_active_pages_to_lru(struct lruvec *lruvec,
 		add_page_to_protect_lru_list(page, lruvec, true);
 
 		if (put_page_testzero(page)) {
+<<<<<<< HEAD
 			del_page_from_protect_lru_list(page, lruvec);
 			if (PageProtect(page))
 				trace_plru_page_free(_RET_IP_, page, nr_pages,
 						get_page_protect_num(page));
 			__ClearPageLRU(page);
+=======
+>>>>>>> BACKPORT: mm: add __clear_page_lru_flags() to replace page_off_lru()
 			del_page_from_lru_list(page, lruvec);
-			__ClearPageActive(page);
+			__clear_page_lru_flags(page);
 
 			if (unlikely(PageCompound(page))) {
 				spin_unlock_irq(&pgdat->lru_lock);
