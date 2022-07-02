@@ -1832,11 +1832,10 @@ int isolate_lru_page(struct page *page)
 		spin_lock_irq(zone_lru_lock(zone));
 		lruvec = mem_cgroup_page_lruvec(page, zone->zone_pgdat);
 		if (PageLRU(page)) {
-			int lru = page_lru(page);
 			get_page(page);
 			del_page_from_protect_lru_list(page, lruvec);
 			ClearPageLRU(page);
-			del_page_from_lru_list(page, lruvec, lru);
+			del_page_from_lru_list(page, lruvec);
 			ret = 0;
 		}
 		spin_unlock_irq(zone_lru_lock(zone));
@@ -1893,7 +1892,6 @@ putback_inactive_pages(struct lruvec *lruvec, struct list_head *page_list)
 	 */
 	while (!list_empty(page_list)) {
 		struct page *page = lru_to_page(page_list);
-		int lru;
 
 		VM_BUG_ON_PAGE(PageLRU(page), page);
 		list_del(&page->lru);
@@ -1907,12 +1905,11 @@ putback_inactive_pages(struct lruvec *lruvec, struct list_head *page_list)
 		lruvec = mem_cgroup_page_lruvec(page, pgdat);
 
 		SetPageLRU(page);
-		lru = page_lru(page);
 		add_page_to_lru_list(page, lruvec);
 		add_page_to_protect_lru_list(page, lruvec, true);
 
-		if (is_active_lru(lru)) {
-			int file = is_file_lru(lru);
+		if (PageActive(page)) {
+			int file = page_is_file_cache(page);
 			int numpages = hpage_nr_pages(page);
 			reclaim_stat->recent_rotated[file] += numpages;
 		}
@@ -1924,8 +1921,8 @@ putback_inactive_pages(struct lruvec *lruvec, struct list_head *page_list)
 					get_page_protect_num(page));
 
 			__ClearPageLRU(page);
+			del_page_from_lru_list(page, lruvec);
 			__ClearPageActive(page);
-			del_page_from_lru_list(page, lruvec, lru);
 
 			if (unlikely(PageCompound(page))) {
 				spin_unlock_irq(&pgdat->lru_lock);
@@ -2170,8 +2167,8 @@ static unsigned move_active_pages_to_lru(struct lruvec *lruvec,
 				trace_plru_page_free(_RET_IP_, page, nr_pages,
 						get_page_protect_num(page));
 			__ClearPageLRU(page);
+			del_page_from_lru_list(page, lruvec);
 			__ClearPageActive(page);
-			del_page_from_lru_list(page, lruvec, lru);
 
 			if (unlikely(PageCompound(page))) {
 				spin_unlock_irq(&pgdat->lru_lock);
@@ -4351,8 +4348,8 @@ void check_move_unevictable_pages(struct page **pages, int nr_pages)
 
 		if (page_evictable(page)) {
 			VM_BUG_ON_PAGE(PageActive(page), page);
+			del_page_from_lru_list(page, lruvec);
 			ClearPageUnevictable(page);
-			del_page_from_lru_list(page, lruvec, LRU_UNEVICTABLE);
 			add_page_to_lru_list(page, lruvec);
 			pgrescued++;
 		}

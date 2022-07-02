@@ -2098,8 +2098,12 @@ static void lock_page_lru(struct page *page, int *isolated)
 
 		lruvec = mem_cgroup_page_lruvec(page, zone->zone_pgdat);
 		ClearPageLRU(page);
+<<<<<<< HEAD
 		del_page_from_protect_lru_list(page, lruvec);
 		del_page_from_lru_list(page, lruvec, page_lru(page));
+=======
+		del_page_from_lru_list(page, lruvec);
+>>>>>>> BACKPORT: mm/swap.c: don't pass "enum lru_list" to del_page_from_lru_list()
 		*isolated = 1;
 	} else
 		*isolated = 0;
