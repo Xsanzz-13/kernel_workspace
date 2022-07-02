@@ -67,8 +67,11 @@ static void __page_cache_release(struct page *page)
 
 		spin_lock_irqsave(zone_lru_lock(zone), flags);
 		lruvec = mem_cgroup_page_lruvec(page, zone->zone_pgdat);
+<<<<<<< HEAD
 		VM_BUG_ON_PAGE(!PageLRU(page), page);
 		del_page_from_protect_lru_list(page, lruvec);
+=======
+>>>>>>> UPSTREAM: mm: VM_BUG_ON lru page flags
 		del_page_from_lru_list(page, lruvec);
 		__clear_page_lru_flags(page);
 		spin_unlock_irqrestore(zone_lru_lock(zone), flags);
@@ -841,8 +844,11 @@ void release_pages(struct page **pages, int nr, bool cold)
 			}
 
 			lruvec = mem_cgroup_page_lruvec(page, locked_pgdat);
+<<<<<<< HEAD
 			VM_BUG_ON_PAGE(!PageLRU(page), page);
 			del_page_from_protect_lru_list(page, lruvec);
+=======
+>>>>>>> UPSTREAM: mm: VM_BUG_ON lru page flags
 			del_page_from_lru_list(page, lruvec);
 			__clear_page_lru_flags(page);
 		}
