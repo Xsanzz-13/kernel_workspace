@@ -814,10 +814,12 @@ config LRU_GEN
 	help
 	  A high performance LRU implementation to overcommit memory.
 
-<<<<<<< HEAD
 config SPECULATIVE_PAGE_FAULT
 	bool "Speculative page faults"
-=======
+	default y
+	depends on ARCH_SUPPORTS_SPECULATIVE_PAGE_FAULT
+	depends on MMU && SMP
+
 config LRU_GEN_STATS
 	bool "Full stats for debugging"
 	depends on LRU_GEN
@@ -827,6 +829,7 @@ config LRU_GEN_STATS
 
 	  This option has a per-memcg and per-node memory overhead.
 # }
+<<<<<<< HEAD
 
 config OPLUS_MM_HACKS
 	bool "oplus mm  hacks"
@@ -896,3 +899,5 @@ config FAULT_AROUND_4KB
 	  Reduce fault around bytes to 4KB
 
 source "mm/sec_mm/Kconfig"
+=======
+>>>>>>> mm/Kconfig: fix conflict
