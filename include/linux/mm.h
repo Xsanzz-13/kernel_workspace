@@ -781,13 +781,10 @@ int finish_mkwrite_fault(struct vm_fault *vmf);
 #define ZONES_PGOFF		(NODES_PGOFF - ZONES_WIDTH)
 #define LAST_CPUPID_PGOFF	(ZONES_PGOFF - LAST_CPUPID_WIDTH)
 #define KASAN_TAG_PGOFF		(LAST_CPUPID_PGOFF - KASAN_TAG_WIDTH)
-<<<<<<< HEAD
-/* CONFIG_PROTECT_LRU */
-#define PROTECT_LRU_PGOFF	(KASAN_TAG_PGOFF - PROTECT_LRU_WIDTH)
-=======
 #define LRU_GEN_PGOFF		(KASAN_TAG_PGOFF - LRU_GEN_WIDTH)
 #define LRU_REFS_PGOFF		(LRU_GEN_PGOFF - LRU_REFS_WIDTH)
->>>>>>> FROMLIST: mm: multi-gen LRU: groundwork MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit
+/* CONFIG_PROTECT_LRU */
+#define PROTECT_LRU_PGOFF	(LRU_REFS_PGOFF - PROTECT_LRU_WIDTH)
 
 /*
  * Define the bit shifts to access each section.  For non-existent
