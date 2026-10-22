@@ -1908,12 +1908,8 @@ putback_inactive_pages(struct lruvec *lruvec, struct list_head *page_list)
 
 		SetPageLRU(page);
 		lru = page_lru(page);
-<<<<<<< HEAD
-		add_page_to_lru_list(page, lruvec, lru);
-		add_page_to_protect_lru_list(page, lruvec, true);
-=======
 		add_page_to_lru_list(page, lruvec);
->>>>>>> BACKPORT: mm: don't pass "enum lru_list" to lru list addition functions
+		add_page_to_protect_lru_list(page, lruvec, true);
 
 		if (is_active_lru(lru)) {
 			int file = is_file_lru(lru);
@@ -2164,13 +2160,9 @@ static unsigned move_active_pages_to_lru(struct lruvec *lruvec,
 		VM_BUG_ON_PAGE(PageLRU(page), page);
 		list_del(&page->lru);
 		SetPageLRU(page);
-<<<<<<< HEAD
 		nr_pages = hpage_nr_pages(page);
-		add_page_to_lru_list(page, lruvec, lru);
-		add_page_to_protect_lru_list(page, lruvec, true);
-=======
 		add_page_to_lru_list(page, lruvec);
->>>>>>> BACKPORT: mm: don't pass "enum lru_list" to lru list addition functions
+		add_page_to_protect_lru_list(page, lruvec, true);
 
 		if (put_page_testzero(page)) {
 			del_page_from_protect_lru_list(page, lruvec);
