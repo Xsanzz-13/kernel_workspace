@@ -805,12 +805,6 @@ config PROCESS_RECLAIM
 config ARCH_SUPPORTS_SPECULATIVE_PAGE_FAULT
 	def_bool n
 
-<<<<<<< HEAD
-config SPECULATIVE_PAGE_FAULT
-	bool "Speculative page faults"
-=======
-	  If unsure, say "n".
-
 config LRU_GEN
 	bool "Multi-Gen LRU"
 	depends on MMU
@@ -819,12 +813,12 @@ config LRU_GEN
 	help
 	  A high performance LRU implementation to overcommit memory.
 
-config OPLUS_MM_HACKS
-	bool "oplus mm  hacks"
->>>>>>> FROMLIST: mm: multi-gen LRU: groundwork MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit
+config SPECULATIVE_PAGE_FAULT
+	bool "Speculative page faults"
 	default y
 	depends on ARCH_SUPPORTS_SPECULATIVE_PAGE_FAULT
 	depends on MMU && SMP
+<<<<<<< HEAD
 	help
 	  Try to handle user space page faults without holding the mmap_sem.
 
@@ -887,3 +881,5 @@ config FAULT_AROUND_4KB
 	  Reduce fault around bytes to 4KB
 
 source "mm/sec_mm/Kconfig"
+=======
+>>>>>>> Kconfig: fix conflict
