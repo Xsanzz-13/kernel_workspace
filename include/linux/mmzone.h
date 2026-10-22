@@ -248,7 +248,6 @@ struct zone_reclaim_stat {
 	unsigned long		recent_scanned[ANON_AND_FILE];
 };
 
-<<<<<<< HEAD
 #ifdef CONFIG_PROTECT_LRU
 /* 4 comes from PROTECT_LRU_WIDTH, 3 protect heads and 1 normal head */
 #define PROTECT_HEAD_MAX	4
@@ -261,7 +260,6 @@ struct protect_head {
 };
 #endif
 
-=======
 #endif /* !__GENERATING_BOUNDS_H */
 
 /*
@@ -353,7 +351,6 @@ static inline void lru_gen_exit_memcg(struct mem_cgroup *memcg)
 
 #endif /* CONFIG_LRU_GEN */
 
->>>>>>> FROMLIST: mm: multi-gen LRU: groundwork MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit
 struct lruvec {
 	struct list_head		lists[NR_LRU_LISTS];
 	struct zone_reclaim_stat	reclaim_stat;
@@ -361,15 +358,13 @@ struct lruvec {
 	atomic_long_t			inactive_age;
 	/* Refaults at the time of last reclaim cycle */
 	unsigned long			refaults;
-<<<<<<< HEAD
 #ifdef CONFIG_PROTECT_LRU
 	struct protect_head heads[PROTECT_HEAD_MAX];
 	bool protect;
-=======
+#endif
 #ifdef CONFIG_LRU_GEN
 	/* evictable pages divided into generations */
 	struct lru_gen_struct		lrugen;
->>>>>>> FROMLIST: mm: multi-gen LRU: groundwork MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit
 #endif
 #ifdef CONFIG_MEMCG
 	struct pglist_data *pgdat;
