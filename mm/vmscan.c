@@ -2147,6 +2147,8 @@ static unsigned move_active_pages_to_lru(struct lruvec *lruvec,
 	struct pglist_data *pgdat = lruvec_pgdat(lruvec);
 	struct page *page;
 	int nr_moved = 0;
+	int nr_pages;
+	
 #ifdef CONFIG_PROTECT_LRU
 	int nr_protect_moved = 0;
 #endif
@@ -2158,15 +2160,9 @@ static unsigned move_active_pages_to_lru(struct lruvec *lruvec,
 		VM_BUG_ON_PAGE(PageLRU(page), page);
 		list_del(&page->lru);
 		SetPageLRU(page);
-<<<<<<< HEAD
-
 		nr_pages = hpage_nr_pages(page);
-		update_lru_size(lruvec, lru, page_zonenum(page), nr_pages);
-		list_move(&page->lru, &lruvec->lists[lru]);
-		add_page_to_protect_lru_list(page, lruvec, true);
-=======
 		add_page_to_lru_list(page, lruvec, lru);
->>>>>>> BACKPORT: mm/vmscan.c: use add_page_to_lru_list()
+		add_page_to_protect_lru_list(page, lruvec, true);
 
 		if (put_page_testzero(page)) {
 			del_page_from_protect_lru_list(page, lruvec);
@@ -2185,7 +2181,6 @@ static unsigned move_active_pages_to_lru(struct lruvec *lruvec,
 			} else
 				list_add(&page->lru, pages_to_free);
 		} else {
-<<<<<<< HEAD
 			nr_moved += nr_pages;
 #ifdef CONFIG_PROTECT_LRU
 			if (PageProtect(page)) {
@@ -2194,9 +2189,6 @@ static unsigned move_active_pages_to_lru(struct lruvec *lruvec,
 				nr_protect_moved += nr_pages;
 			}
 #endif
-=======
-			nr_moved += hpage_nr_pages(page);
->>>>>>> BACKPORT: mm/vmscan.c: use add_page_to_lru_list()
 		}
 	}
 
