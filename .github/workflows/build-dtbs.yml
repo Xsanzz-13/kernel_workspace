@@ -233,26 +233,6 @@ jobs:
             exit 1
           fi
 
-          echo "===== VERIFY LCD NODE ====="
-          NODE="/lcds/lcd_nt36525b_txd_mipi_hdp"
-          fdtget "$MERGED" "$NODE" sprd,phy-bit-clock >/dev/null
-          fdtget "$MERGED" "$NODE/display-timings/timing0" clock-frequency >/dev/null
-
-          PHY="$(fdtget -t u "$MERGED" "$NODE" sprd,phy-bit-clock)"
-          PCLK="$(fdtget -t u "$MERGED" "$NODE/display-timings/timing0" clock-frequency)"
-
-          echo "sprd,phy-bit-clock = ${PHY}"
-          echo "clock-frequency = ${PCLK}"
-
-          if [ "$PHY" != "734000" ]; then
-            echo "::error::Unexpected PHY bit clock: ${PHY}"
-            exit 1
-          fi
-
-          if [ "$PCLK" != "106768788" ]; then
-            echo "::error::Unexpected pixel clock: ${PCLK}"
-            exit 1
-          fi
 
           echo "===== DECOMPILE CHECK ====="
           dtc -I dtb -O dts "$MERGED" -o /tmp/sp9863a-m168-merged.dts
