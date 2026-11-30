@@ -532,11 +532,10 @@ struct mm_struct {
 	struct hmm *hmm;
 #endif
 
-<<<<<<< HEAD
 #ifdef CONFIG_PROTECT_LRU
 	int protect;
 #endif
-=======
+
 #ifdef CONFIG_LRU_GEN
 	struct {
 		/* this mm_struct is on lru_gen_mm_list */
@@ -553,7 +552,6 @@ struct mm_struct {
 		nodemask_t nodes;
 	} lru_gen;
 #endif /* CONFIG_LRU_GEN */
->>>>>>> FROMLIST: mm: multi-gen LRU: support page table walks MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit
 } __randomize_layout;
 
 extern struct mm_struct init_mm;
