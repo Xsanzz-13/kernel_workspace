@@ -482,12 +482,8 @@ assign_new_owner:
 		put_task_struct(c);
 		goto retry;
 	}
-<<<<<<< HEAD
-	mm->owner = c;
-=======
 	WRITE_ONCE(mm->owner, c);
 	lru_gen_migrate_mm(mm);
->>>>>>> FROMLIST: mm: multi-gen LRU: support page table walks MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit
 	task_unlock(c);
 	put_task_struct(c);
 }
