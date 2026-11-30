@@ -1024,12 +1024,11 @@ static int exec_mmap(struct mm_struct *mm)
 		}
 	}
 	task_lock(tsk);
+
+	local_irq_disable();
 	active_mm = tsk->active_mm;
-	tsk->mm = mm;
-<<<<<<< HEAD
 	tsk->active_mm = mm;
-	activate_mm(active_mm, mm);
-=======
+	tsk->mm = mm;
 	lru_gen_add_mm(mm);
 	/*
 	 * This prevents preemption while active_mm is being loaded and
@@ -1044,7 +1043,6 @@ static int exec_mmap(struct mm_struct *mm)
 	if (IS_ENABLED(CONFIG_ARCH_WANT_IRQS_OFF_ACTIVATE_MM))
 		local_irq_enable();
 	lru_gen_use_mm(mm);
->>>>>>> CONFLICT: f3768ddb856c3cde0c5cc4264fb4e303c837e9f5 FROMLIST: mm: multi-gen LRU: support page table walks MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit (resolve markers, then rerun apply with the remaining commits)
 	tsk->mm->vmacache_seqnum = 0;
 	vmacache_flush(tsk);
 	task_unlock(tsk);
