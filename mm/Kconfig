@@ -818,7 +818,6 @@ config SPECULATIVE_PAGE_FAULT
 	default y
 	depends on ARCH_SUPPORTS_SPECULATIVE_PAGE_FAULT
 	depends on MMU && SMP
-<<<<<<< HEAD
 	help
 	  Try to handle user space page faults without holding the mmap_sem.
 
@@ -881,5 +880,3 @@ config FAULT_AROUND_4KB
 	  Reduce fault around bytes to 4KB
 
 source "mm/sec_mm/Kconfig"
-=======
->>>>>>> Kconfig: fix conflict
