@@ -3273,16 +3273,12 @@ int do_swap_page(struct vm_fault *vmf)
 	if (page == swapcache) {
 		do_page_add_anon_rmap(page, vma, vmf->address, exclusive);
 		mem_cgroup_commit_charge(page, memcg, true, false);
-<<<<<<< HEAD
-		activate_page(page);
+		if (!lru_gen_enabled())
+			activate_page(page);
 	} else { /* ksm created a completely new copy */
 		__page_add_new_anon_rmap(page, vma, vmf->address, false);
 		mem_cgroup_commit_charge(page, memcg, false, false);
 		__lru_cache_add_active_or_unevictable(page, vmf->vma_flags);
-=======
-		if (!lru_gen_enabled())
-			activate_page(page);
->>>>>>> FROMLIST: mm: multi-gen LRU: groundwork MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit
 	}
 
 	swap_free(entry);
