@@ -805,6 +805,12 @@ config PROCESS_RECLAIM
 config ARCH_SUPPORTS_SPECULATIVE_PAGE_FAULT
 	def_bool n
 
+config SPECULATIVE_PAGE_FAULT
+	bool "Speculative page faults"
+	default y
+	depends on ARCH_SUPPORTS_SPECULATIVE_PAGE_FAULT
+	depends on MMU && SMP
+
 # multi-gen LRU {
 config LRU_GEN
 	bool "Multi-Gen LRU"
@@ -814,11 +820,11 @@ config LRU_GEN
 	help
 	  A high performance LRU implementation to overcommit memory.
 
-config SPECULATIVE_PAGE_FAULT
-	bool "Speculative page faults"
-	default y
-	depends on ARCH_SUPPORTS_SPECULATIVE_PAGE_FAULT
-	depends on MMU && SMP
+config LRU_GEN_ENABLED
+	bool "Enable by default"
+	depends on LRU_GEN
+	help
+	  This option enables the multi-gen LRU by default.
 
 config LRU_GEN_STATS
 	bool "Full stats for debugging"
@@ -829,27 +835,6 @@ config LRU_GEN_STATS
 
 	  This option has a per-memcg and per-node memory overhead.
 # }
-<<<<<<< HEAD
-
-config OPLUS_MM_HACKS
-	bool "oplus mm  hacks"
->>>>>>> FROMLIST: mm: multi-gen LRU: minimal implementation MIME-Version: 1.0 Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 8bit
-	default y
-	depends on ARCH_SUPPORTS_SPECULATIVE_PAGE_FAULT
-	depends on MMU && SMP
-	help
-	  Try to handle user space page faults without holding the mmap_sem.
-
-	  This should allow better concurrency for massively threaded processes
-	  since the page fault handler will not wait for other thread's memory
-	  layout change to be done, assuming that this change is done in
-	  another part of the process's memory space. This type of page fault
-	  is named speculative page fault.
-
-	  If the speculative page fault fails because a concurrent modification
-	  is detected or because underlying PMD or PTE tables are not yet
-	  allocated, the speculative page fault fails and a classic page fault
-	  is then tried.
 
 config SPRD_MEM_GCOV
 	bool "open gcov for memory"
@@ -899,5 +884,3 @@ config FAULT_AROUND_4KB
 	  Reduce fault around bytes to 4KB
 
 source "mm/sec_mm/Kconfig"
-=======
->>>>>>> mm/Kconfig: fix conflict
