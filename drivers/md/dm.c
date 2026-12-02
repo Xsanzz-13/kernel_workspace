@@ -1646,6 +1646,10 @@ void dm_init_md_queue(struct mapped_device *md)
 	 */
 	queue_flag_clear_unlocked(QUEUE_FLAG_STACKABLE, md->queue);
 
+	/* DM read-ahead default: 512 KiB */
+	md->queue->backing_dev_info->ra_pages =
+		(512UL * 1024) >> PAGE_SHIFT;
+
 	/*
 	 * Initialize data that will only be used by a non-blk-mq DM queue
 	 * - must do so here (in alloc_dev callchain) before queue is used
