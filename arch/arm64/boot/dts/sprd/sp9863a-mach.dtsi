@@ -45,9 +45,9 @@
 	thm_zone: thermal-zones {
 
 		cpu_thmzone: cpu-thmzone {
-			polling-delay-passive = <100>;
+			polling-delay-passive = <200>;
 			polling-delay = <1000>;
-			sustainable-power = <3500>;
+			sustainable-power = <3000>;
 			thermal-sensors = <&cpu_thm  0>;
 			trips {
 				cpu_threshold: trip-point@0 {
@@ -91,9 +91,9 @@
 		};
 
 		test_thmzone: test-thmzone {
-			polling-delay-passive = <100>;
+			polling-delay-passive = <200>;
 			polling-delay = <1000>;
-			sustainable-power = <3500>;
+			sustainable-power = <3000>;
 			thermal-sensors = <&test_sensor  12>;
 			trips {
 				cpu_virtual_threshold: trip-point@0 {
