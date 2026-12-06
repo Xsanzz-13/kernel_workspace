@@ -138,7 +138,7 @@
 							hactive = <720>;
 							vactive = <1600>;
 							hback-porch = <48>;
-							hfront-porch = <41>;
+							hfront-porch = <56>;
 							vback-porch = <252>;
 							vfront-porch = <12>;
 							hsync-len = <7>;
