@@ -158,10 +158,153 @@ jobs:
           LD_LIBRARY_PATH="${GITHUB_WORKSPACE}/tools/mkdtimg/lib:/usr/lib/llvm-14/lib" \
             "${GITHUB_WORKSPACE}/tools/mkdtimg/ufdt_verify_overlay_host" 2>&1 || true
 
-      - name: Build DTBS
+      - name: Build DTBS - VBP Sweep
+        shell: bash
         run: |
-          set -e
+          set -euo pipefail
+
           export LD_LIBRARY_PATH="${GITHUB_WORKSPACE}/tools/mkdtimg/lib:/usr/lib/llvm-14/lib:${LD_LIBRARY_PATH:-}"
+
+          SRC="arch/arm64/boot/dts/sprd/lcd/lcd_nt36525b_txd_mipi_hdp.dtsi"
+          D="out/arch/arm64/boot/dts/sprd"
+          SWEEP="dtbo_vbp_sweep"
+
+          ORIGINAL="$(mktemp)"
+          cp "$SRC" "$ORIGINAL"
+
+          restore_source() {
+            cp "$ORIGINAL" "$SRC"
+            rm -f "$ORIGINAL"
+          }
+          trap restore_source EXIT
+
+          mkdir -p "$SWEEP"
+
+          for VBP in 230 226 222 218 214 210 200 190; do
+            echo
+            echo "======================================"
+            echo "          BUILD VBP ${VBP}"
+            echo "======================================"
+
+            sed -i -E \
+              "s/(vback-porch = <)[0-9]+(>;)/\\1${VBP}\\2/" \
+              "$SRC"
+
+            touch "$SRC"
+
+            grep "vback-porch" "$SRC"
+
+            make -j2 V=1 O=out \
+              ARCH=arm64 \
+              CC=clang \
+              CLANG_TRIPLE=aarch64-linux-gnu- \
+              CROSS_COMPILE=aarch64-linux-gnu- \
+              LD=ld.lld \
+              HOSTCC=gcc \
+              BSP_BUILD_FAMILY=sharkl3 \
+              BSP_BUILD_ANDROID_OS=y \
+              BSP_BUILD_DT_OVERLAY=y \
+              DTC_OVERLAY_TEST_EXT="${GITHUB_WORKSPACE}/tools/mkdtimg/ufdt_apply_overlay" \
+              DTC_OVERLAY_VTS_EXT="${GITHUB_WORKSPACE}/tools/mkdtimg/ufdt_verify_overlay_host" \
+              dtbs
+
+            for f in \
+              m168-overlay-dvt.dtbo \
+              m168-overlay-evt.dtbo \
+              m168-overlay-pvt.dtbo \
+              m168-overlay.dtbo; do
+              test -s "$D/$f"
+            done
+
+            HEX="$(printf '%x' "$VBP")"
+
+            CHECK="${RUNNER_TEMP}/vbp-${VBP}.dts"
+
+            dtc -I dtb -O dts \
+              "$D/m168-overlay-dvt.dtbo" \
+              -o "$CHECK"
+
+            if ! grep -Eq \
+              "vback-porch = <0x0*${HEX}>;" "$CHECK"; then
+              echo "::error::Compiled VBP mismatch: $VBP"
+              exit 1
+            fi
+
+            HZ="$(awk -v v="$VBP" \
+              'BEGIN { printf "%.2f", 96000000/(831*(1614+v)) }')"
+
+            LABEL="VBP${VBP}_${HZ}Hz"
+            OUT="${SWEEP}/${LABEL}"
+
+            mkdir -p "$OUT"
+
+            tools/mkdtimg/mkdtimg create \
+              "$OUT/dtbo.img" \
+              --page_size=2048 \
+              "$D/m168-overlay-dvt.dtbo" \
+                --id=0x1902 \
+                --rev=0x0 \
+              "$D/m168-overlay-evt.dtbo" \
+                --id=0x1901 \
+                --rev=0x0 \
+              "$D/m168-overlay-pvt.dtbo" \
+                --id=0x1900 \
+                --rev=0x0 \
+              "$D/m168-overlay.dtbo" \
+                --id=0x1903 \
+                --rev=0x0
+
+            test -s "$OUT/dtbo.img"
+
+            CHECK_DIR="${RUNNER_TEMP}/dtbo-check-${VBP}"
+            rm -rf "$CHECK_DIR"
+            mkdir -p "$CHECK_DIR"
+
+            tools/mkdtimg/mkdtimg dump \
+              "$OUT/dtbo.img" \
+              -b "$CHECK_DIR/entry"
+
+            test -s "$CHECK_DIR/entry.0"
+
+            dtc -I dtb -O dts \
+              "$CHECK_DIR/entry.0" \
+              -o "$CHECK_DIR/entry.0.dts"
+
+            grep -Eq \
+              "vback-porch = <0x0*${HEX}>;" \
+              "$CHECK_DIR/entry.0.dts"
+
+            cp "$D"/m168-overlay*.dtbo "$OUT/"
+
+            cat > "$OUT/BUILD_INFO.txt" <<EOF
+          VBP=${VBP}
+          PIXEL_CLOCK=96000000
+          RESOLUTION=720x1600
+          HFP=56
+          HBP=48
+          HSYNC=7
+          VFP=12
+          VSYNC=2
+          REFRESH_CALCULATED=${HZ} Hz
+          EOF
+
+            rm -rf "$CHECK_DIR"
+
+            echo "SUCCESS: ${LABEL}"
+            ls -lh "$OUT/dtbo.img"
+          done
+
+          echo
+          echo "========== RESTORE ORIGINAL DTSI =========="
+
+          cp "$ORIGINAL" "$SRC"
+          touch "$SRC"
+          rm -f "$ORIGINAL"
+          trap - EXIT
+
+          grep "vback-porch" "$SRC"
+
+          # Rebuild stock VBP 234 untuk step workflow berikutnya.
           make -j2 V=1 O=out \
             ARCH=arm64 \
             CC=clang \
@@ -175,6 +318,8 @@ jobs:
             DTC_OVERLAY_TEST_EXT="${GITHUB_WORKSPACE}/tools/mkdtimg/ufdt_apply_overlay" \
             DTC_OVERLAY_VTS_EXT="${GITHUB_WORKSPACE}/tools/mkdtimg/ufdt_verify_overlay_host" \
             dtbs
+
+          echo "ALL VBP BUILDS COMPLETE"
 
       - name: Merge M168 DVT Overlay Into Main DTB
         run: |
@@ -354,3 +499,12 @@ jobs:
         with:
           name: DTBO-IMG
           path: dtbo_output/dtbo.img
+
+      - name: Upload VBP Sweep
+        uses: actions/upload-artifact@v4
+        with:
+          name: DTBO-VBP-SWEEP
+          path: dtbo_vbp_sweep/
+          if-no-files-found: error
+          compression-level: 0
+
