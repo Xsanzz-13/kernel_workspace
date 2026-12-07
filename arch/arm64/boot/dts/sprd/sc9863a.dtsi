@@ -223,7 +223,7 @@
 			cpufreq-cluster-id = <0>;
 			nvmem-cells = <&dvfs_bin_cpu0>;
 			nvmem-cell-names = "dvfs_bin";
-			sprd,cpufreq-temp-threshold = <80>;
+			sprd,cpufreq-temp-threshold = <70>;
 			clocks = <&aon_clk CLK_CORE0>,
 				<&aon_clk CLK_CORE1>,
 				<&aon_clk CLK_CORE2>,
@@ -267,21 +267,21 @@
 				1100000	991200
 				884000	931250
 				768000	881250>;
-			operating-points-1-80 = <
+			operating-points-1-70 = <
 				/* kHz	uV */
 				1250000	1000000
 				1150000	960250
 				1100000	932500
 				884000	868750
 				768000	850000>;
-			operating-points-2-80 = <
+			operating-points-2-70 = <
 				/* kHz	uV */
 				1250000	1038500
 				1150000	995750
 				1100000	955000
 				884000	900000
 				768000	856250>;
-			operating-points-3-80 = <
+			operating-points-3-70 = <
 				/* kHz	uV */
 				1250000	1085250
 				1150000	1038500
@@ -294,7 +294,7 @@
 			cpufreq-cluster-id = <1>;
 			nvmem-cells = <&dvfs_bin_cpu1>;
 			nvmem-cell-names = "dvfs_bin";
-			sprd,cpufreq-temp-threshold = <80>;
+			sprd,cpufreq-temp-threshold = <70>;
 			cpufreq-sub-clusters = <&cpufreq_fcm>;
 			clocks = <&aon_clk CLK_CORE4>,
 				<&aon_clk CLK_CORE5>,
@@ -344,7 +344,7 @@
 				1300000	962500
 				1050000	906250
 				768000	862500>;
-			operating-points-1-80 = <
+			operating-points-1-70 = <
 				/* kHz	uV */
 				1750000	1062500
 				1550000	1000000
@@ -352,7 +352,7 @@
 				1300000	906250
 				1050000	862500
 				768000	862500>;
-			operating-points-2-80 = <
+			operating-points-2-70 = <
 				/* kHz	uV */
 				1750000	1100000
 				1550000	1025000
@@ -360,7 +360,7 @@
 				1300000	937500
 				1050000	887500
 				768000	862500>;
-			operating-points-3-80 = <
+			operating-points-3-70 = <
 				/* kHz	uV */
 				1750000	1137500
                 1550000	1025000
@@ -374,7 +374,7 @@
 			cpufreq-cluster-id = <3>;
 			nvmem-cells = <&dvfs_bin_dsu>;
 			nvmem-cell-names = "dvfs_bin";
-			sprd,cpufreq-temp-threshold = <80>;
+			sprd,cpufreq-temp-threshold = <75>;
 			clocks = <&aon_clk CLK_SCU>,
 				<&pll CLK_TWPLL_768M>,
 				<&mpll CLK_MPLL2>;
@@ -417,7 +417,7 @@
 				959000	975000
 				824000	918750
 				768000	875000>;
-			operating-points-1-80 = <
+			operating-points-1-70 = <
 				/* kHz	uV */
 				1250000	1018750
 				1172000	987500
@@ -425,7 +425,7 @@
 				959000	906250
 				824000	862500
 				768000	862500>;
-			operating-points-2-80 = <
+			operating-points-2-70 = <
 				/* kHz	uV */
 				1250000	1050000
 				1172000	1018750
@@ -433,7 +433,7 @@
 				959000	937500
 				824000	887500
 				768000	862500>;
-			operating-points-3-80 = <
+			operating-points-3-70 = <
 				/* kHz	uV */
 				1250000	1100000
 				1172000	1068750
