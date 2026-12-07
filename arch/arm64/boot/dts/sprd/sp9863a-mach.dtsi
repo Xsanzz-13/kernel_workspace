@@ -56,7 +56,7 @@
 					type = "passive";
 				};
 				cpu_target: trip-point@1 {
-					temperature = <85000>;
+					temperature = <80000>;
 					hysteresis = <1000>;
 					type = "passive";
 				};
@@ -97,12 +97,12 @@
 			thermal-sensors = <&test_sensor  12>;
 			trips {
 				cpu_virtual_threshold: trip-point@0 {
-					temperature = <85000>;
+					temperature = <80000>;
 					hysteresis = <1500>;
 					type = "passive";
 				};
 				cpu_virtual_target: trip-point@1 {
-					temperature = <90000>;
+					temperature = <85000>;
 					hysteresis = <1500>;
 					type = "passive";
 				};
