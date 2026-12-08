@@ -1019,9 +1019,9 @@
 
 			operating-points = <
 				/* kHz    uV */
-				1400000    0
+				1100000    0
+				1200000    0
 				1500000    0
-				1900000    0
 				>;
 
 			sprd,dvfs-lists = <
