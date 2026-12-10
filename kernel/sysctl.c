@@ -67,6 +67,24 @@
 #include <linux/bpf.h>
 #include <linux/mount.h>
 
+#ifdef CONFIG_SCHED_BORE
+extern unsigned int sched_burst_fork_atavistic;
+extern unsigned int sched_burst_cache_lifetime;
+extern unsigned int sched_burst_penalty_max;
+extern unsigned int sched_burst_smoothness;
+extern unsigned int sched_burst_penalty_scale;
+extern unsigned int sched_adaptive_embargo;
+
+static unsigned int sched_bore_min_zero;
+static unsigned int sched_bore_min_one = 1;
+static unsigned int sched_bore_max_fork_depth = 3;
+static unsigned int sched_bore_max_penalty = 200;
+static unsigned int sched_bore_max_smoothness = 1000;
+static unsigned int sched_bore_max_scale = 100;
+static unsigned int sched_bore_max_cache_lifetime = 1000000000;
+#endif
+
+
 #include <linux/uaccess.h>
 #include <asm/processor.h>
 
@@ -326,6 +344,62 @@ static struct ctl_table kern_table[] = {
 		.mode		= 0644,
 		.proc_handler	= proc_dointvec,
 	},
+#ifdef CONFIG_SCHED_BORE
+	{
+		.procname	= "sched_burst_fork_atavistic",
+		.data		= &sched_burst_fork_atavistic,
+		.maxlen		= sizeof(unsigned int),
+		.mode		= 0644,
+		.proc_handler	= proc_douintvec_minmax,
+		.extra1		= &sched_bore_min_zero,
+		.extra2		= &sched_bore_max_fork_depth,
+	},
+	{
+		.procname	= "sched_burst_penalty_max",
+		.data		= &sched_burst_penalty_max,
+		.maxlen		= sizeof(unsigned int),
+		.mode		= 0644,
+		.proc_handler	= proc_douintvec_minmax,
+		.extra1		= &sched_bore_min_zero,
+		.extra2		= &sched_bore_max_penalty,
+	},
+	{
+		.procname	= "sched_burst_smoothness",
+		.data		= &sched_burst_smoothness,
+		.maxlen		= sizeof(unsigned int),
+		.mode		= 0644,
+		.proc_handler	= proc_douintvec_minmax,
+		.extra1		= &sched_bore_min_zero,
+		.extra2		= &sched_bore_max_smoothness,
+	},
+	{
+		.procname	= "sched_burst_penalty_scale",
+		.data		= &sched_burst_penalty_scale,
+		.maxlen		= sizeof(unsigned int),
+		.mode		= 0644,
+		.proc_handler	= proc_douintvec_minmax,
+		.extra1		= &sched_bore_min_one,
+		.extra2		= &sched_bore_max_scale,
+	},
+	{
+		.procname	= "sched_adaptive_embargo",
+		.data		= &sched_adaptive_embargo,
+		.maxlen		= sizeof(unsigned int),
+		.mode		= 0644,
+		.proc_handler	= proc_douintvec_minmax,
+		.extra1		= &sched_bore_min_zero,
+		.extra2		= &sched_bore_max_penalty,
+	},
+	{
+		.procname	= "sched_burst_cache_lifetime",
+		.data		= &sched_burst_cache_lifetime,
+		.maxlen		= sizeof(unsigned int),
+		.mode		= 0644,
+		.proc_handler	= proc_douintvec_minmax,
+		.extra1		= &sched_bore_min_one,
+		.extra2		= &sched_bore_max_cache_lifetime,
+	},
+#endif
 #ifdef CONFIG_SCHED_DEBUG
 	{
 		.procname	= "sched_min_granularity_ns",
