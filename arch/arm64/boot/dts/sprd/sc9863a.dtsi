@@ -106,7 +106,7 @@
 			cpufreq-data-v1 = <&cpufreq_clus1>;
 			cpu-idle-states = <&CORE_PD>;
 			sched-energy-costs = <&CPU_COST_1 &CLUSTER_COST_1>;
-			capacity-dmips-mhz = <1024>;
+			capacity-dmips-mhz = <1088>;
 		};
 
 		CPU5: cpu@500 {
@@ -118,7 +118,7 @@
 			cpufreq-data-v1 = <&cpufreq_clus1>;
 			cpu-idle-states = <&CORE_PD>;
 			sched-energy-costs = <&CPU_COST_1 &CLUSTER_COST_1>;
-			capacity-dmips-mhz = <1024>;
+			capacity-dmips-mhz = <1088>;
 		};
 
 		CPU6: cpu@600 {
@@ -130,7 +130,7 @@
 			cpufreq-data-v1 = <&cpufreq_clus1>;
 			cpu-idle-states = <&CORE_PD>;
 			sched-energy-costs = <&CPU_COST_1 &CLUSTER_COST_1>;
-			capacity-dmips-mhz = <1024>;
+			capacity-dmips-mhz = <1088>;
 		};
 
 		CPU7: cpu@700 {
@@ -142,7 +142,7 @@
 			cpufreq-data-v1 = <&cpufreq_clus1>;
 			cpu-idle-states = <&CORE_PD>;
 			sched-energy-costs = <&CPU_COST_1 &CLUSTER_COST_1>;
-			capacity-dmips-mhz = <1024>;
+			capacity-dmips-mhz = <1088>;
 		};
 	};
 
@@ -167,8 +167,8 @@
 				672	160	/* 1050MHz */
 				784	206	/* 1225MHz */
 				896	258	/* 1400MHz */
-				960	305	/* 1500MHz */
-				1024	352	/* 1600MHz */
+				966	309	/* 1550MHz */
+				1088	380	/* 1700MHz */
 			>;
 			idle-cost-data = <
 				44		/* ACTIVE-IDLE */
@@ -196,8 +196,8 @@
 				672	85	/* 1050MHz */
 				784	106	/* 1225MHz */
 				896	130	/* 1400MHz */
-				960	153	/* 1500MHz */
-			       1024	179	/* 1600MHz */
+				969	156	/* 1550MHz */
+			       1088	196	/* 1700MHz */
 			>;
 			idle-cost-data = <
 				42		/* ACTIVE-IDLE */
@@ -212,9 +212,9 @@
 		entry-method = "arm,psci";
 		CORE_PD: core_pd {
 			compatible = "arm,idle-state";
-			entry-latency-us = <1000>;
-			exit-latency-us = <500>;
-			min-residency-us = <2500>;
+			entry-latency-us = <700>;
+			exit-latency-us = <250>;
+			min-residency-us = <1500>;
 			local-timer-stop;
 			arm,psci-suspend-param = <0x00010000>;
 		};
@@ -224,7 +224,7 @@
 			cpufreq-cluster-id = <0>;
 			nvmem-cells = <&dvfs_bin_cpu0>;
 			nvmem-cell-names = "dvfs_bin";
-			sprd,cpufreq-temp-threshold = <65>;
+			sprd,cpufreq-temp-threshold = <75>;
 			clocks = <&aon_clk CLK_CORE0>,
 				<&aon_clk CLK_CORE1>,
 				<&aon_clk CLK_CORE2>,
@@ -268,25 +268,25 @@
 				1000000	1059375
 				884000	1003125
 				768000	950000>;
-			operating-points-1-65 = <
+			operating-points-1-75 = <
 				/* kHz	uV */
 				1200000	1071875
 				1100000	1025000
 				1000000	978125
 				884000	925000
 				768000	900000>;
-			operating-points-2-65 = <
+			operating-points-2-75 = <
 				/* kHz	uV */
 				1200000	1121875
 				1100000	1075000
 				1000000	1028125
 				884000	975000
 				768000	918750>;
-			operating-points-3-65 = <
+			operating-points-3-75 = <
 				/* kHz	uV */
-				1100000	1125000
-				1000000	1078125
-				884000	1025000
+				1100000	1120000
+				1000000	1068125
+				884000	1020000
 				768000	968750>;
 	};
 
@@ -294,7 +294,7 @@
 			cpufreq-cluster-id = <1>;
 			nvmem-cells = <&dvfs_bin_cpu1>;
 			nvmem-cell-names = "dvfs_bin";
-			sprd,cpufreq-temp-threshold = <65>;
+			sprd,cpufreq-temp-threshold = <75>;
 			cpufreq-sub-clusters = <&cpufreq_fcm>;
 			clocks = <&aon_clk CLK_CORE4>,
 				<&aon_clk CLK_CORE5>,
@@ -314,58 +314,58 @@
 			freq-sync-slaves-bits = <0x8>;
 			operating-points = <
 				/* kHz	uV */
-				1600000	1121875
-				1500000	1084375
+				1700000	1121875
+				1550000	1084375
 				1400000	1050000
 				1225000	984375
 				1050000	921875
 				768000	900000>;
 			operating-points-1 = <
 				/* kHz	uV */
-				1600000	1050000
-				1500000	1015625
+				1700000	1050000
+				1550000	1015625
 				1400000	978125
 				1225000	915625
 				1050000	900000
 				768000	900000>;
 			operating-points-2 = <
 				/* kHz	uV */
-				1600000	1100000
-				1500000	1065625
+				1700000	1100000
+				1550000	1065625
 				1400000	1028125
 				1225000	965625
 				1050000	903125
 				768000	900000>;
 			operating-points-3 = <
 				/* kHz	uV */
-				1600000	1150000
-				1500000	1115625
+				1700000	1150000
+				1550000	1115625
 				1400000	1078125
 				1225000	1015625
 				1050000	953125
 				768000	900000>;
-			operating-points-1-65 = <
+			operating-points-1-75 = <
 				/* kHz	uV */
-				1600000	1071875
-				1500000	1034375
+				1700000	1071875
+				1550000	1034375
 				1400000	1000000
 				1225000	934375
 				1050000	900000
 				768000	900000>;
-			operating-points-2-65 = <
+			operating-points-2-75 = <
 				/* kHz	uV */
-				1600000	1121875
-				1500000	1084375
+				1700000	1121875
+				1550000	1084375
 				1400000	1050000
 				1225000	984375
 				1050000	921875
 				768000	900000>;
-			operating-points-3-65 = <
+			operating-points-3-75 = <
 				/* kHz	uV */
-				1500000	1134375
-				1400000	1100000
-				1225000	1034375
-				1050000	971875
+				1500000	1121855
+				1400000	1000000
+				1225000	984355
+				1050000	921855
 				768000	900000>;
 	};
 
@@ -373,7 +373,7 @@
 			cpufreq-cluster-id = <3>;
 			nvmem-cells = <&dvfs_bin_dsu>;
 			nvmem-cell-names = "dvfs_bin";
-			sprd,cpufreq-temp-threshold = <65>;
+			sprd,cpufreq-temp-threshold = <75>;
 			clocks = <&aon_clk CLK_SCU>,
 				<&pll CLK_TWPLL_768M>,
 				<&mpll CLK_MPLL2>;
@@ -416,7 +416,7 @@
 				959000	1015625
 				824000	953125
 				768000	925000>;
-			operating-points-1-65 = <
+			operating-points-1-75 = <
 				/* kHz	uV */
 				1250000	1071875
 				1172000	1034375
@@ -424,7 +424,7 @@
 				959000	934375
 				824000	900000
 				768000	900000>;
-			operating-points-2-65 = <
+			operating-points-2-75 = <
 				/* kHz	uV */
 				1250000	1121875
 				1172000	1084375
@@ -432,7 +432,7 @@
 				959000	984375
 				824000	921875
 				768000	918750>;
-			operating-points-3-65 = <
+			operating-points-3-75 = <
 				/* kHz	uV */
 				1172000	1134375
 				1095000	1100000
