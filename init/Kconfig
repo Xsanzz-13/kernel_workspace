@@ -991,6 +991,17 @@ config CHECKPOINT_RESTORE
 
 	  If unsure, say N here.
 
+config SCHED_BORE
+	bool "Burst-Oriented Response Enhancer"
+	default y
+	help
+	  CFS-compatible BORE uses recent CPU burst history to bias task
+	  placement toward shorter interactive bursts. It may improve
+	  responsiveness under mixed workloads, with a trade-off in
+	  strict CPU fairness. This is not the EEVDF-specific BORE 7.x port.
+
+	  If unsure, say N here.
+
 menuconfig NAMESPACES
 	bool "Namespaces support" if EXPERT
 	depends on MULTIUSER
