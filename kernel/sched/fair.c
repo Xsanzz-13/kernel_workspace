@@ -109,6 +109,27 @@ unsigned int sysctl_sched_child_runs_first __read_mostly;
 unsigned int sysctl_sched_wakeup_granularity		= 1000000UL;
 unsigned int normalized_sysctl_sched_wakeup_granularity	= 1000000UL;
 
+#ifdef CONFIG_SCHED_BORE
+/* CFS-compatible BORE backport; based on Masahito Suzuki's BORE work. */
+unsigned int sched_burst_fork_atavistic __read_mostly = 1;
+unsigned int sched_burst_cache_lifetime __read_mostly = 5000000;
+unsigned int sched_burst_penalty_max __read_mostly = 200;
+unsigned int sched_burst_smoothness __read_mostly = 100;
+unsigned int sched_burst_penalty_scale __read_mostly = 20;
+unsigned int sched_adaptive_embargo __read_mostly = 30;
+
+#define SCHED_BORE_MAX_PENALTY 200U
+
+static inline u64 sched_bore_vruntime_offset(const struct sched_entity *se)
+{
+	unsigned int smoothness = min_t(unsigned int,
+			READ_ONCE(sched_burst_smoothness), 1000U);
+
+	return (u64)se->burst_penalty * smoothness * NSEC_PER_MSEC;
+}
+#endif /* CONFIG_SCHED_BORE */
+
+
 const_debug unsigned int sysctl_sched_migration_cost	= 500000UL;
 
 #ifdef CONFIG_SCHED_WALT
@@ -3979,6 +4000,11 @@ place_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int initial)
 
 	/* ensure we never gain time by being placed backwards. */
 	se->vruntime = max_vruntime(se->vruntime, vruntime);
+
+#ifdef CONFIG_SCHED_BORE
+	if (entity_is_task(se) && se->burst_penalty)
+		se->vruntime += sched_bore_vruntime_offset(se);
+#endif
 }
 
 static void check_enqueue_throttle(struct cfs_rq *cfs_rq);
@@ -4141,6 +4167,46 @@ dequeue_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
 	 * Update run-time statistics of the 'current'.
 	 */
 	update_curr(cfs_rq);
+
+#ifdef CONFIG_SCHED_BORE
+	if ((flags & DEQUEUE_SLEEP) && entity_is_task(se)) {
+		unsigned int penalty_scale;
+		unsigned int penalty_max;
+		unsigned int embargo;
+		u64 prev_runtime = se->prev_sum_exec_runtime;
+		u64 curr_runtime = se->sum_exec_runtime;
+		u64 delta = curr_runtime > prev_runtime ?
+			curr_runtime - prev_runtime : 0;
+		u32 new_penalty;
+		u32 old_embargo = 0;
+
+		penalty_scale = max_t(unsigned int,
+				      READ_ONCE(sched_burst_penalty_scale), 1U);
+		penalty_max = min_t(unsigned int,
+				    READ_ONCE(sched_burst_penalty_max),
+				    SCHED_BORE_MAX_PENALTY);
+		embargo = min_t(unsigned int,
+				READ_ONCE(sched_adaptive_embargo),
+				SCHED_BORE_MAX_PENALTY);
+
+		new_penalty = delta < (u64)penalty_scale * NSEC_PER_MSEC ? 0 :
+			min_t(u64, delta / ((u64)penalty_scale * NSEC_PER_MSEC),
+			       penalty_max);
+
+		if (cfs_rq->nr_running > 1)
+			old_embargo = min_t(u64,
+				((u64)cfs_rq->nr_running * (embargo + 128U)) >> 7,
+				penalty_max);
+
+		new_penalty = max_t(u32, new_penalty, old_embargo);
+		new_penalty = max_t(u32, new_penalty, se->curr_burst_penalty);
+		new_penalty = max_t(u32, new_penalty, se->prev_burst_penalty);
+
+		se->prev_burst_penalty = se->curr_burst_penalty;
+		se->curr_burst_penalty = (u8)new_penalty;
+		se->burst_penalty = (u8)new_penalty;
+	}
+#endif
 
 	/*
 	 * When dequeuing a sched_entity, we must:
@@ -4315,6 +4381,11 @@ pick_next_entity(struct cfs_rq *cfs_rq, struct sched_entity *curr)
 		se = cfs_rq->next;
 
 	clear_buddies(cfs_rq, se);
+
+#ifdef CONFIG_SCHED_BORE
+	if (se && entity_is_task(se) && se->burst_penalty)
+		se->vruntime -= sched_bore_vruntime_offset(se);
+#endif
 
 	return se;
 }
